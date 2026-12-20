@@ -71,11 +71,8 @@ export const CONFIG = {
     "Cash (reimburse)",
   ],
 
-  // VAT rates offered in the form; the gross amount is entered and the app
-  // computes VAT + net. Default rate per category (German rates).
-  vatRates: [0.19, 0.07, 0],
-  defaultVatRate: 0.19,
-  vatByCategory: { "Travel Expenses": 0.07 },
+  // VAT is typed in by the person filing (a percentage, e.g. 19); nothing is
+  // suggested or pre-filled.
 
   // Seconds the post-submit review screen waits before auto-sending.
   reviewSeconds: 10,
