@@ -52,7 +52,7 @@ export function demoExpenses(today = new Date()) {
       const credit = rand() < 0.08;
       const amount = Math.round((big ? 120 + rand() * 700 : 8 + rand() * 190) * 100) /
         100 * (credit ? -1 : 1);
-      const vatRate = CONFIG.vatByCategory[cat] ?? (cat === "Miscellaneous" ? 0 : 0.19);
+      const vatRate = cat === "Travel Expenses" ? 0.07 : cat === "Miscellaneous" ? 0 : 0.19;
       const vat = Math.round((amount - amount / (1 + vatRate)) * 100) / 100;
       const recent = m === 0 && day > today.getDate() - 12;
       const status = recent && rand() < 0.55 ? "Pending" : rand() < 0.06 ? "Rejected" : "Approved";

@@ -9,8 +9,9 @@ and per-employee breakdowns.
 Before anything is sent, a **review step** shows a summary of what you're about
 to submit (gross/net/VAT, vendor, category, receipt) and counts down for
 10 seconds — plenty of time to hit "Go back & edit" if something is off.
-Amounts are entered gross; the app suggests the VAT rate per category
-(19% / 7% / 0%) and computes VAT and net for the books automatically.
+Amounts are entered gross together with a VAT percentage typed in by the
+person filing (nothing is pre-filled); the app computes VAT and net for the
+books automatically.
 
 **Credits and refunds** are entered as negative amounts: flip the
 Expense / Credit toggle, or just type a minus in front of the amount and the

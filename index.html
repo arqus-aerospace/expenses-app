@@ -121,8 +121,9 @@
               <input id="f-vendor" type="text" required maxlength="80"
                      placeholder="e.g. Deutsche Bahn" />
             </label>
-            <label>VAT rate
-              <select id="f-vat" aria-label="VAT rate"></select>
+            <label>VAT rate (%)
+              <input id="f-vat" type="text" inputmode="decimal" required
+                     maxlength="6" placeholder="e.g. 19" autocomplete="off" />
             </label>
             <label>Category
               <select id="f-category" required></select>

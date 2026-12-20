@@ -246,10 +246,8 @@ function wireSubmit() {
   fillSelect($("f-currency"), CONFIG.currencies, CONFIG.defaultCurrency);
   fillSelect($("f-category"), CONFIG.categories);
   fillSelect($("f-payment"), CONFIG.paymentMethods);
-  suggestVat();
 
-  // suggest the usual VAT rate for the category; live gross → VAT/net preview
-  $("f-category").addEventListener("change", suggestVat);
+  // live gross → VAT/net preview
   ["input", "change"].forEach((ev) => {
     $("f-amount").addEventListener(ev, updateVatHint);
     $("f-vat").addEventListener(ev, updateVatHint);
@@ -276,23 +274,6 @@ function wireSubmit() {
   });
 }
 
-function suggestVat() {
-  fillVatSelect(CONFIG.vatByCategory[$("f-category").value] ?? CONFIG.defaultVatRate);
-}
-
-function fillVatSelect(selected) {
-  const sel = $("f-vat");
-  sel.innerHTML = "";
-  for (const r of CONFIG.vatRates) {
-    const opt = document.createElement("option");
-    opt.value = String(r);
-    opt.textContent = `${Math.round(r * 100)}%`;
-    if (r === selected) opt.selected = true;
-    sel.appendChild(opt);
-  }
-  updateVatHint();
-}
-
 // +1 = normal expense, -1 = credit/refund (money coming back).
 let entrySign = 1;
 
@@ -303,10 +284,20 @@ function setSign(sign) {
   updateVatHint();
 }
 
+// "19", "19%", "7,5 %" -> 0.19, 0.075; null when it isn't a percentage 0-100.
+function parseVatPercent(text) {
+  const t = String(text).replace("%", "").replace(",", ".").trim();
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  const pct = Number(t);
+  return pct <= 100 ? pct / 100 : null;
+}
+
+const fmtPct = (rate) => `${Math.round(rate * 10000) / 100}%`;
+
 function vatBreakdown() {
   const typed = Math.abs(parseFloat($("f-amount").value || "0"));
   const gross = Math.round(typed * entrySign * 100) / 100;
-  const rate = Number($("f-vat").value) || 0;
+  const rate = parseVatPercent($("f-vat").value) ?? 0;
   const vat = Math.round((gross - gross / (1 + rate)) * 100) / 100;
   return { gross, rate, vat, net: Math.round((gross - vat) * 100) / 100 };
 }
@@ -315,7 +306,7 @@ function updateVatHint() {
   const { gross, rate, vat, net } = vatBreakdown();
   const cur = $("f-currency").value;
   $("vat-hint").textContent = gross
-    ? `${gross < 0 ? "Credit: " : ""}Net ${fmtMoney(net, cur)} + ${Math.round(rate * 100)}% VAT ${fmtMoney(vat, cur)}`
+    ? `${gross < 0 ? "Credit: " : ""}Net ${fmtMoney(net, cur)} + ${fmtPct(rate)} VAT ${fmtMoney(vat, cur)}`
     : "";
 }
 
@@ -339,6 +330,11 @@ function onSubmit(e) {
   e.preventDefault();
   const { gross, rate, vat, net } = vatBreakdown();
   if (!gross) { toast("Enter an amount greater than zero."); return; }
+  if (parseVatPercent($("f-vat").value) === null) {
+    toast("Enter the VAT rate as a percentage between 0 and 100 (e.g. 19).");
+    $("f-vat").focus();
+    return;
+  }
   if (!pendingFile && !confirm("No receipt attached — submit without one?")) return;
   reviewExp = {
     id: `EXP-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`,
@@ -363,7 +359,7 @@ function showReview(exp) {
   const credit = exp.amount < 0;
   const rows = [
     ...(credit ? [["Type", "Credit / refund — money coming back"]] : []),
-    ["Amount", `${fmtMoney(exp.amount, cur)} gross — ${fmtMoney(exp.net, cur)} net + ${Math.round(exp.vatRate * 100)}% VAT (${fmtMoney(exp.vat, cur)})`],
+    ["Amount", `${fmtMoney(exp.amount, cur)} gross — ${fmtMoney(exp.net, cur)} net + ${fmtPct(exp.vatRate)} VAT (${fmtMoney(exp.vat, cur)})`],
     ["Vendor", exp.vendor],
     ["Category", exp.category],
     ["Date", exp.dateISO],
@@ -426,7 +422,6 @@ async function finishReview(manual) {
     $("expense-form").reset();
     $("f-date").value = new Date().toISOString().slice(0, 10);
     fillSelect($("f-currency"), CONFIG.currencies, CONFIG.defaultCurrency);
-    suggestVat();
     setSign(1);
     clearFile();
     updateApprovalsBadge();

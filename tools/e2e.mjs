@@ -55,6 +55,7 @@ async function run(scheme, mobile) {
   // 3. submit an expense (no receipt -> confirm dialog), then the review step
   page.once("dialog", (d) => d.accept());
   await page.fill("#f-amount", "42.50");
+  await page.fill("#f-vat", "19");
   await page.fill("#f-vendor", "Taxi Dresden");
   await page.fill("#f-desc", "Taxi to airport");
   const hint = await page.textContent("#vat-hint");
@@ -83,6 +84,7 @@ async function run(scheme, mobile) {
     await page.click("#another-btn");
     page.once("dialog", (d) => d.accept());
     await page.fill("#f-amount", "10.00");
+    await page.fill("#f-vat", "19");
     await page.fill("#f-vendor", "Auto Send GmbH");
     await page.fill("#f-desc", "auto-send test");
     await page.click("#submit-btn");
@@ -96,6 +98,7 @@ async function run(scheme, mobile) {
     await page.click("#another-btn");
     page.once("dialog", (d) => d.accept());
     await page.fill("#f-amount", "-150");
+    await page.fill("#f-vat", "19");
     await page.fill("#f-vendor", "Max Emanuel Brauerei");
     await page.fill("#f-desc", "Voucher refund");
     const normalized = await page.inputValue("#f-amount");
@@ -290,6 +293,7 @@ async function runEmployee() {
   page.once("dialog", (d) => d.accept());
   await page.click('.tab[data-view="submit"]');
   await page.fill("#f-amount", "19.99");
+  await page.fill("#f-vat", "19");
   await page.fill("#f-vendor", "Obi");
   await page.fill("#f-desc", "Sandpaper");
   await page.click("#submit-btn");
